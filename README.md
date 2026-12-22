@@ -6,7 +6,7 @@ Makes text, shapes, lines and pictures bounce in or draw themselves, with a few 
 Go to **Releases**, download `BounceDraw_…_x64-setup.exe` and run it. Windows may say "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**.
 
 ## In three steps
-1. **Add** a text, a shape, a pen line or a picture. It is animated right away.
+1. **Add** a text, a shape, a pen line or a picture (or drop the picture on the window). Text and shapes bounce right away, lines draw themselves, pictures stand still until you press **Apply bounce**.
 2. **Drag the diamonds** on the timeline.
 3. **Export**: transparent MOV (ProRes 4444), transparent PNGs, or a finished MP4.
 
@@ -22,6 +22,19 @@ Go to **Releases**, download `BounceDraw_…_x64-setup.exe` and run it. Windows 
 ## Draw: two diamonds
 1. The line starts drawing. 2. It is finished. **Erase** adds a second pair, and the line disappears from where it started.
 Shapes and text draw their outline. With Bounce on as well, a layer draws itself first and bounces when the line is finished.
+
+## Follow a line
+A picture, text or shape can travel along a pen line or a shape: a plane on its route.
+- **With the line**: it sits on the tip while the line draws itself.
+- **Own timing**: two pink diamonds of its own, for example after the line is finished. Drag the layer, or the Start and End dots, to begin and stop anywhere on the line. Swap them to travel backwards.
+- **Turn with the line** keeps the nose forward. **Nose points** says which way it looks in the original picture; the round handle fine-tunes it.
+A hidden line still works as an invisible rail.
+
+## Fade
+Fade in and fade out have two green diamonds each, on any layer.
+
+## Apply and remove
+Every animation has its own **Apply** and **Remove** button. Or click one of its diamonds and press **Del**: the animation goes, the layer stays.
 
 ## Pen and points
 Pen: click = corner, click and drag = curve, Shift = 45° steps, Enter = finish, click the first point = close.

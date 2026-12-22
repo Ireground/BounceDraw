@@ -67,3 +67,6 @@ aside::-webkit-scrollbar,.fill::-webkit-scrollbar,#flist::-webkit-scrollbar{widt
 body.busy aside,body.busy footer,body.busy header{pointer-events:none;opacity:.6}
 .seg{display:flex;flex:1;min-width:0}.seg button{flex:1 1 0;border-radius:0;margin-right:-1px;padding:5px 9px;font-size:13px}.seg button:first-child{border-radius:5px 0 0 5px}.seg button:last-child{border-radius:0 5px 5px 0;margin:0}header .seg button,#transport .seg button{flex:0 0 auto;padding:7px 13px}
 #left{width:252px;overflow-x:hidden}#add{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#add svg{width:27px}#add button{gap:6px;padding:5px 6px}.ctl>span,.ctl>.sw{width:88px}.sl{grid-template-columns:88px 1fr 58px}.sl input[type=number]{width:58px}.item button{padding:3px 2px}
+#secFollow{--acc:#ff9fbe}#secFade{--acc:#a6e36e}#secDraw{--acc:var(--draw)}
+.apply{width:100%;border-style:dashed;padding:8px;color:var(--acc)}.apply:hover{background:#334a5c}aside section h2 button{margin-left:auto;padding:2px 10px;font-size:12px;font-weight:400}aside section h2 button:hover{border-color:#ff8f7a;color:#ffc9bd}
+#right section{padding:9px 12px 10px}#right h2{margin-bottom:6px}.ctl select{flex:1;min-width:0;padding:5px}#c_nose{flex-wrap:wrap}#c_nose button{padding:3px 0;font-size:16px}

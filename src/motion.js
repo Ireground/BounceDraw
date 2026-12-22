@@ -52,6 +52,14 @@
     return [d.erase && d.erase.on ? at(d.erase.k) : 0, at(d.k)];
   }
 
+  // ---------- follow and fade ----------
+  // fo = {on, id, own, k:[leaves, arrives], from, to, smooth, turn}: from / to in % along the line. tip = how far the line itself has been drawn.
+  const followAt = (fo, f, tip) => fo.own ? (fo.from + (fo.to - fo.from) * ease((f - fo.k[0]) / Math.max(1, fo.k[1] - fo.k[0]), fo.smooth)) / 100 : tip;
+  /** place and direction on a line: the direction is taken over a short stretch, so corners turn softly */
+  function ride(fl, u, back) { const L = len(fl), s = clamp(u, 0, 1) * L, r = Math.min(14, L / 4), p = pointAt(fl, s), a = pointAt(fl, Math.max(0, s - r)), b = pointAt(fl, Math.min(L, s + r)); return { x: p[0], y: p[1], a: Math.atan2(b[1] - a[1], b[0] - a[0]) + (back ? Math.PI : 0) }; }
+  /** 0..1 */
+  function fadeAt(fa, f) { if (!fa) return 1; let v = 1; if (fa.in.on) v = clamp((f - fa.in.k[0]) / Math.max(1, fa.in.k[1] - fa.in.k[0]), 0, 1); if (fa.out.on) v = Math.min(v, 1 - clamp((f - fa.out.k[0]) / Math.max(1, fa.out.k[1] - fa.out.k[0]), 0, 1)); return v; }
+
   // ---------- lines ----------
   // a line is a list of points {x, y, ax, ay, bx, by, s}: a = handle before, b = handle after (both relative), s = smooth
   const node = (x, y, ax = 0, ay = 0, bx = 0, by = 0, s = false) => ({ x, y, ax, ay, bx, by, s });
@@ -126,5 +134,5 @@
     for (const [a, b, s] of [[0, h, 1], [h - 1, -1, -1]]) { let left = 0; for (let y = a; y !== b; y += s) { if (has[y]) { left = r; if (y - s < 0 || y - s >= h) continue; } else if (left > 0) left--; else continue; const i = y * w, o = i - s * w; if (o < 0 || o >= w * h) continue; if (!has[y] || y !== a) for (let x = 0; x < w; x++) if (!p[i + x]) p[i + x] = p[o + x] & M; } }
     return px;
   }
-  return { clamp, wobble, hops, scaleAt, drawAt, shape, node, flat, len, pointAt, trim, near, bend, split, reverse, bounds, segs, bez, straight, bleed };
+  return { clamp, wobble, hops, scaleAt, drawAt, followAt, ride, fadeAt, shape, node, flat, len, pointAt, trim, near, bend, split, reverse, bounds, segs, bez, straight, bleed };
 });

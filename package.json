@@ -1,7 +1,7 @@
 {
   "name": "bouncedraw",
   "productName": "BounceDraw",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Bounces and self-drawing lines for text, shapes, pen lines and pictures, with keyframes instead of scripts.",
   "main": "src/main.js",
   "author": "Ireground",
@@ -22,12 +22,31 @@
   "build": {
     "appId": "com.ireground.bouncedraw",
     "productName": "BounceDraw",
-    "files": ["src/**/*", "package.json"],
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
     "asar": false,
-    "directories": { "output": "dist" },
-    "fileAssociations": [{ "ext": "bdraw", "name": "BounceDraw project", "description": "BounceDraw project", "icon": "build/icon.ico" }],
+    "directories": {
+      "output": "dist"
+    },
+    "fileAssociations": [
+      {
+        "ext": "bdraw",
+        "name": "BounceDraw project",
+        "description": "BounceDraw project",
+        "icon": "build/icon.ico"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "build/icon.ico"
     },
     "nsis": {

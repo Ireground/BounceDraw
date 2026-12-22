@@ -33,7 +33,7 @@
   </aside>
   <section id="stage"><canvas id="cv"></canvas><div id="tip" hidden></div>
     <div id="zoom"><button id="fit" title="Whole picture (F). The wheel zooms, the middle button moves the picture.">Fit</button><span id="zval"></span></div>
-    <div id="empty"><h1>Add something on the left</h1><p>It bounces in by itself. Drop a picture or a clip here too.</p></div>
+    <div id="empty"><h1>Add something on the left</h1><p>Text and shapes bounce in by themselves. Drop a picture or a clip here too.</p></div>
     <div id="busy" hidden><p id="busytext"></p><div class="bar"><i id="busybar"></i></div></div></section>
   <aside id="right">
     <div id="nosel" class="none"><p>Click a layer to change how it looks and how it moves.</p></div>
@@ -41,8 +41,10 @@
       <textarea id="text" rows="2" spellcheck="false"></textarea>
       <div id="fontrow"><button id="font" title="Pick a font"></button><select id="fstyle" title="Style"></select></div>
       <div id="look"></div></section>
-    <section id="secBounce" hidden><h2><label class="sw"><input type="checkbox" id="bOn"><i></i>Bounce</label></h2><div id="bounce"></div></section>
-    <section id="secDraw" hidden><h2><label class="sw"><input type="checkbox" id="dOn"><i></i>Draw</label></h2><div id="draw"></div></section>
+    <section id="secBounce" hidden><button class="apply" id="bAdd">+ Apply bounce</button><h2 id="bHead">Bounce <button id="bDel">Remove bounce</button></h2><div id="bounce"></div></section>
+    <section id="secDraw" hidden><button class="apply" id="dAdd">+ Let it draw itself</button><h2 id="dHead">Draw <button id="dDel">Remove draw</button></h2><div id="draw"></div></section>
+    <section id="secFollow" hidden><button class="apply" id="fAdd">+ Follow a line</button><h2 id="fHead">Follow a line <button id="fDel">Remove follow</button></h2><div id="follow"></div></section>
+    <section id="secFade" hidden><button class="apply" id="aAdd">+ Fade in and out</button><h2 id="aHead">Fade <button id="aDel">Remove fade</button></h2><div id="fade"></div></section>
   </aside>
 </main>
 <footer>

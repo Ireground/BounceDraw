@@ -83,19 +83,26 @@ const Render = (() => {
     }
     c.setLineDash([]); c.lineDashOffset = 0;
   }
+  let find = () => null; // id -> layer
+  /** the line a layer follows, if it does */
+  const rail = l => { const fo = l.follow, p = fo && fo.on ? find(fo.id) : null; return p && p.type !== 'text' && p.type !== 'image' && !(p.follow && p.follow.on) ? p : null; };
+  function onRail(p, u, f, back) { const s = (M.scaleAt(p.bounce, f) || rest(p) * 100) / 100, q = M.ride(line(p).fl, u, back), c = Math.cos(p.rot), n = Math.sin(p.rot); return { x: p.x + (q.x * c - q.y * n) * s, y: p.y + (q.x * n + q.y * c) * s, a: q.a + p.rot }; }
+  /** where a layer is on frame f */
+  function pose(l, f) { const p = rail(l); if (!p) return { x: l.x, y: l.y, rot: l.rot, a: 0 }; const fo = l.follow, q = onRail(p, M.followAt(fo, f, M.drawAt(p.draw, f)[1]), f, fo.own && fo.to < fo.from), a = fo.turn ? q.a : 0; return { x: q.x, y: q.y, rot: l.rot + a, a }; }
   function body(c, l, f, still) {
     const [a, p] = still || l.type === 'image' ? [0, 1] : M.drawAt(l.draw, f), fillA = !still && l.draw.on ? clamp((p - 0.75) / 0.25, 0, 1) * (1 - clamp(a / 0.25, 0, 1)) : 1;
     const b = l.bounce, paint = u => { if (l.type === 'text') text(c, l, u, a, p, fillA); else if (l.type === 'image') { const q = pics.get(l.id); if (q && q.img) c.drawImage(q.img, -l.w / 2, -l.h / 2, l.w, l.h); } else stroke(c, l, a, p, fillA); };
-    c.translate(l.x, l.y); c.rotate(l.rot);
+    const q = still === 'thumb' ? { x: 0, y: 0, rot: 0 } : pose(l, f); c.translate(q.x, q.y); c.rotate(q.rot);
     if (!still && l.type === 'text' && b.on && b.let.on) { const r = rest(l); layout(l).units.forEach((u, i) => { const s = M.scaleAt(b, f - i * b.let.gap) / 100; if (s <= 0) return; c.save(); c.translate(u.cx * r, u.cy * r); c.scale(s, s); c.translate(-u.cx, -u.cy); paint(u); c.restore(); }); }
     else { const s = still ? rest(l) : M.scaleAt(b, f) / 100; if (s <= 0) return; c.scale(s, s); paint(null); }
   }
   let tmp = null;
   function layer(c, l, f, still) {
     if (!l.on && !still) return;
-    if (l.op >= 100 || still) { c.save(); body(c, l, f, still); c.restore(); return; }
+    const op = l.op / 100 * M.fadeAt(l.fade, f); if (op <= 0 && !still) return;
+    if (op >= 1 || still) { c.save(); body(c, l, f, still); c.restore(); return; }
     const w = c.canvas.width, h = c.canvas.height; if (!tmp) tmp = document.createElement('canvas').getContext('2d'); if (tmp.canvas.width !== w || tmp.canvas.height !== h) { tmp.canvas.width = w; tmp.canvas.height = h; } // see-through as one piece
-    tmp.setTransform(1, 0, 0, 1, 0, 0); tmp.clearRect(0, 0, w, h); tmp.setTransform(c.getTransform()); tmp.save(); body(tmp, l, f); tmp.restore(); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = l.op / 100; c.drawImage(tmp.canvas, 0, 0); c.restore();
+    tmp.setTransform(1, 0, 0, 1, 0, 0); tmp.clearRect(0, 0, w, h); tmp.setTransform(c.getTransform()); tmp.save(); body(tmp, l, f); tmp.restore(); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = op; c.drawImage(tmp.canvas, 0, 0); c.restore();
   }
 
   // ---------- background ----------
@@ -111,5 +118,5 @@ const Render = (() => {
     const k = Math.min(W / im.width, H / im.height); c.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
   }
   const forget = id => { texts.delete(id); lines.delete(id); };
-  return { W, H, layer, layout, line, box, rest, pics, setBack, drawBack, ahead, face, fontCss, parse, fontsReady, forget, ready: f => { onReady = f; } };
+  return { W, H, pose, rail, onRail, lookup: f => { find = f; }, layer, layout, line, box, rest, pics, setBack, drawBack, ahead, face, fontCss, parse, fontsReady, forget, ready: f => { onReady = f; } };
 })();
