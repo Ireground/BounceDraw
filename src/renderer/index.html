@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob: media:; connect-src media:; style-src 'self' 'unsafe-inline'">
+<title>BounceDraw</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <img src="icon.png" alt="" class="logo">
+  <div class="brand"><b>BounceDraw</b><small id="ver"></small></div>
+  <button id="new" title="Start again (Ctrl+N)">New</button><button id="open" title="Open a project (Ctrl+O)">Open…</button><button id="save" title="Save the project (Ctrl+S, Shift = under a new name)">Save project</button>
+  <div class="seg" id="tools"><button data-t="select" title="Move, resize and turn layers (V)"><svg viewBox="0 0 20 20"><path class="f" d="M4 2 16 11 10.5 12 8 18Z"/></svg>Select</button><button data-t="node" title="Bend a pen line and move its points (A)"><svg viewBox="0 0 20 20"><path d="M3 16C4 7 9 4 17 4"/><path class="f" d="M1 14h4v4H1zM15 2h4v4h-4z"/></svg>Points</button><button data-t="pen" title="Draw a line (P)"><svg viewBox="0 0 20 20"><path d="M3 17 5 10 13 2 18 7 10 15ZM3 17 8 12"/></svg>Pen</button></div>
+  <span class="grow"></span>
+  <button id="undo" title="Undo (Ctrl+Z)">↶</button><button id="redo" title="Redo (Ctrl+Y)">↷</button><button id="export" class="go" title="Ctrl+E">Export…</button>
+</header>
+<main>
+  <aside id="left">
+    <section><h2>Add</h2><div id="add">
+      <button data-a="text"><svg viewBox="0 0 40 30"><path d="M9 6h22v5M9 11V6M20 6v19M15 25h10"/></svg>Text</button>
+      <button data-a="path"><svg viewBox="0 0 40 30"><path d="M5 24C8 6 20 30 34 7M34 7l-8 1M34 7l-1 8"/></svg>Pen line</button>
+      <button data-a="rect"><svg viewBox="0 0 40 30"><path d="M7 6h26v18H7z"/></svg>Rectangle</button>
+      <button data-a="ellipse"><svg viewBox="0 0 40 30"><circle cx="20" cy="15" r="10"/></svg>Circle</button>
+      <button data-a="tri"><svg viewBox="0 0 40 30"><path d="M20 4 32 25H8Z"/></svg>Triangle</button>
+      <button data-a="poly"><svg viewBox="0 0 40 30"><path d="M20 4 30 9.5V20.5L20 26 10 20.5V9.5Z"/></svg>Polygon</button>
+      <button data-a="image" class="two"><svg viewBox="0 0 40 30"><path d="M6 4h28v22H6zM6 21l8-8 7 7 4-4 9 8"/><circle cx="26" cy="10" r="2"/></svg>Picture…</button>
+    </div></section>
+    <section class="fill"><h2>Layers <span id="lcount"></span></h2><div id="llist"></div></section>
+    <section id="secB"><h2>Background <button id="bon" class="mini" title="Show or hide it here"></button></h2>
+      <div class="seg" id="bkind"><button data-b="none" title="Nothing behind it">None</button><button data-b="color">Colour</button><button data-b="file" title="A picture or a video clip">File…</button></div>
+      <div id="bcolor" class="ctl"><span>Colour</span><input type="color" id="bcol"></div><div id="bname"></div><small id="bnote"></small></section>
+  </aside>
+  <section id="stage"><canvas id="cv"></canvas><div id="tip" hidden></div>
+    <div id="zoom"><button id="fit" title="Whole picture (F). The wheel zooms, the middle button moves the picture.">Fit</button><span id="zval"></span></div>
+    <div id="empty"><h1>Add something on the left</h1><p>It bounces in by itself. Drop a picture or a clip here too.</p></div>
+    <div id="busy" hidden><p id="busytext"></p><div class="bar"><i id="busybar"></i></div></div></section>
+  <aside id="right">
+    <div id="nosel" class="none"><p>Click a layer to change how it looks and how it moves.</p></div>
+    <section id="secLook" hidden><h2 id="lookname"></h2>
+      <textarea id="text" rows="2" spellcheck="false"></textarea>
+      <div id="fontrow"><button id="font" title="Pick a font"></button><select id="fstyle" title="Style"></select></div>
+      <div id="look"></div></section>
+    <section id="secBounce" hidden><h2><label class="sw"><input type="checkbox" id="bOn"><i></i>Bounce</label></h2><div id="bounce"></div></section>
+    <section id="secDraw" hidden><h2><label class="sw"><input type="checkbox" id="dOn"><i></i>Draw</label></h2><div id="draw"></div></section>
+  </aside>
+</main>
+<footer>
+  <div id="transport">
+    <span id="time"></span><span class="grow"></span>
+    <button id="first" title="Start (Home)">⇤</button><button id="pfr" title="One frame back (←)">◂</button><button id="play" class="round" title="Play / pause (Space)">▶</button><button id="nfr" title="One frame forward (→)">▸</button><button id="last" title="End (End)">⇥</button>
+    <div class="seg" id="loop"><button data-l="all" title="Repeat the whole timeline (L switches)">Loop all</button><button data-l="sel" title="Repeat only the selected layer's animation (L switches)">Loop layer</button></div>
+    <span class="grow"></span>
+    <label>Length <input type="number" id="len" min="0.2" max="60" step="0.1"> s</label><div class="seg" id="fps"><button data-f="24">24 fps</button><button data-f="30">30 fps</button></div>
+  </div>
+  <canvas id="tl"></canvas><div id="hint"></div>
+</footer>
+<div id="fpop" hidden><input id="fsearch" placeholder="Search your fonts" spellcheck="false"><div id="flist"></div></div>
+<div id="modal" hidden><div class="card"><h1 id="mtitle"></h1>
+  <div id="mpick">
+    <button data-x="mov"><svg viewBox="0 0 60 40"><path class="c" d="M4 4h13v8H4zM30 4h13v8H30zM17 12h13v8H17zM43 12h13v8H43zM4 20h13v8H4zM30 20h13v8H30zM17 28h13v8H17zM43 28h13v8H43z"/><rect x="4" y="4" width="52" height="32" rx="3"/><path class="f" d="M25 12 38 20 25 28Z"/></svg><b>Transparent MOV</b><small>One file for your editor (ProRes 4444)</small></button>
+    <button data-x="png"><svg viewBox="0 0 60 40"><path class="c" d="M4 4h13v8H4zM30 4h13v8H30zM17 12h13v8H17zM43 12h13v8H43zM4 20h13v8H4zM30 20h13v8H30zM17 28h13v8H17zM43 28h13v8H43z"/><rect x="4" y="4" width="52" height="32" rx="3"/></svg><b>Transparent PNGs</b><small>One picture per frame, in a folder</small></button>
+    <button data-x="mp4"><svg viewBox="0 0 60 40"><rect x="4" y="4" width="52" height="32" rx="3"/><path class="f" d="M25 12 38 20 25 28Z"/></svg><b>Finished MP4</b><small id="mp4note"></small></button></div>
+  <div class="bar" id="mbar" hidden><i></i></div><p id="mmsg"></p><div class="row"><button id="mshow" hidden>Show in folder</button><button id="mclose">Cancel</button></div></div></div>
+<script src="../motion.js"></script><script src="render.js"></script><script src="app.js"></script>
+</body>
+</html>

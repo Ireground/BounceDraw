@@ -1,0 +1,44 @@
+{
+  "name": "bouncedraw",
+  "productName": "BounceDraw",
+  "version": "1.0.0",
+  "description": "Bounces and self-drawing lines for text, shapes, pen lines and pictures, with keyframes instead of scripts.",
+  "main": "src/main.js",
+  "author": "Ireground",
+  "license": "UNLICENSED",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/motion.test.js && node test/engine.test.js",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ireground.bouncedraw",
+    "productName": "BounceDraw",
+    "files": ["src/**/*", "package.json"],
+    "asar": false,
+    "directories": { "output": "dist" },
+    "fileAssociations": [{ "ext": "bdraw", "name": "BounceDraw project", "description": "BounceDraw project", "icon": "build/icon.ico" }],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "BounceDraw",
+      "artifactName": "BounceDraw_${version}_x64-setup.exe",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  }
+}

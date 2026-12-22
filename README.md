@@ -1,0 +1,42 @@
+# BounceDraw
+
+Makes text, shapes, lines and pictures bounce in or draw themselves, with a few keyframes instead of a script. 1920 × 1080, 24 or 30 fps.
+
+## Install
+Go to **Releases**, download `BounceDraw_…_x64-setup.exe` and run it. Windows may say "Windows protected your PC" because the app isn't signed: click **More info → Run anyway**.
+
+## In three steps
+1. **Add** a text, a shape, a pen line or a picture. It is animated right away.
+2. **Drag the diamonds** on the timeline.
+3. **Export**: transparent MOV (ProRes 4444), transparent PNGs, or a finished MP4.
+
+## Bounce: three diamonds
+1. Starts at the **start size** (usually 0 %).
+2. Reaches the **end size** (usually 100 %). The bouncing begins here.
+3. Stands still.
+
+**Bounces** is how many, **Strength** is how high the first one goes (10 = it peaks at 110 %). Moving the third diamond changes the speed, never the number of bounces.
+**Moves like**: *Ball* is a real bouncing ball, every bounce lower and shorter. *Spring* is evenly spaced and wobbles both ways. *Coin* gets closer and closer together, with a Speed up slider.
+**Bounce out** plays the same move backwards. **Letter by letter** is for text.
+
+## Draw: two diamonds
+1. The line starts drawing. 2. It is finished. **Erase** adds a second pair, and the line disappears from where it started.
+Shapes and text draw their outline. With Bounce on as well, a layer draws itself first and bounces when the line is finished.
+
+## Pen and points
+Pen: click = corner, click and drag = curve, Shift = 45° steps, Enter = finish, click the first point = close.
+Points: **grab the line anywhere and bend it**, drag points and handles (Alt breaks a smooth handle), double-click the line to add a point, double-click a point to switch between corner and curve, Del removes it. Shapes have **Turn into pen line**.
+
+## Background
+A colour, a picture or a video clip, to position things on. Transparent exports leave it out, the MP4 includes it, with the clip's sound. A clip sets the frame rate and the length. The clip itself is never changed.
+
+## Timeline
+Drag the bar between diamonds to move them together, Shift + drag to move everything on the layer, **Ctrl + drag to copy the animation to another layer**. The wheel zooms.
+
+## Keys
+Space play · ← → one frame (Shift = 10) · Home / End · V select, A points, P pen · L loop all / layer · H hide handles · F fit · Alt + arrows nudge · Del delete · Ctrl + D duplicate, Z / Y undo / redo, N / O / S / E · double-click a slider = reset.
+
+Your work is remembered when you close the app. **Save project** makes a `.bdraw` file.
+
+## How it's built
+Electron (`src/`). `src/motion.js` is the maths, `src/renderer/render.js` draws both the preview and the export, `src/engine.js` runs the bundled ffmpeg. `npm test` checks both. GitHub Actions tests and builds the installer on every push to `main`.
