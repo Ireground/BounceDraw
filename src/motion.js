@@ -60,6 +60,37 @@
   /** 0..1 */
   function fadeAt(fa, f) { if (!fa) return 1; let v = 1; if (fa.in.on) v = clamp((f - fa.in.k[0]) / Math.max(1, fa.in.k[1] - fa.in.k[0]), 0, 1); if (fa.out.on) v = Math.min(v, 1 - clamp((f - fa.out.k[0]) / Math.max(1, fa.out.k[1] - fa.out.k[0]), 0, 1)); return v; }
 
+  // ---------- wiggle ----------
+  // w = {on, k:[starts] or [starts, full], o:[] or [starts to calm down, still], mode:'smooth'|'jitter', loop, seed, pos:{link, x:{f, a}, y:{f, a}}, rot:{f, a}, scale:{link, x, y}}
+  // f = new places per second, a = how far at most. The same seed always gives the same wiggle, so the export is what you saw.
+  const wigCache = new Map();
+  /** random places between -1 and 1, each clearly away from the one before; n = how many until it repeats (0 = never) */
+  function places(seed, ch, n, need) {
+    const key = seed + '|' + ch + '|' + n; let t = wigCache.get(key);
+    if (!t) { if (wigCache.size > 300) wigCache.clear(); t = { v: [0], s: (Math.imul(seed | 0, 0x9e3779b1) ^ Math.imul(ch + 1, 0x85ebca6b)) >>> 0 }; wigCache.set(key, t); }
+    const rnd = () => { let x = t.s = (t.s + 0x6d2b79f5) >>> 0; x = Math.imul(x ^ (x >>> 15), x | 1); x ^= x + Math.imul(x ^ (x >>> 7), x | 61); return ((x ^ (x >>> 14)) >>> 0) / 4294967296 * 2 - 1; };
+    for (const m = n || need; t.v.length < m;) { const p = t.v[t.v.length - 1]; let q = rnd(); for (let i = 0; i < 12 && Math.abs(q - p) < 0.6; i++) q = rnd(); t.v.push(q); }
+    return t.v;
+  }
+  /** one wiggling value, -1..1, t seconds after the start; T = seconds until it has to be back where it began (0 = no loop) */
+  function wig(w, ch, freq, t, T) {
+    if (!(freq > 0) || t < 0) return 0; const jit = w.mode === 'jitter', n = T > 0 ? Math.max(jit ? 1 : 2, Math.round(freq * T)) : 0, u = n ? (t / T * n) % n : t * freq, i = Math.floor(u + 1e-9);
+    if (jit) return places(w.seed, ch, n ? n + 1 : 0, i + 2)[i + 1]; // place 0 is "at rest", so jumping starts at 1
+    const v = places(w.seed, ch, n, i + 4), at = j => n ? v[((j % n) + n) % n] : v[Math.max(0, j)], x = clamp(u - i, 0, 1);
+    const slope = j => { const a = at(j) - at(j - 1), b = at(j + 1) - at(j); return a * b > 0 ? 2 * a * b / (a + b) : 0; }; // flows through every place and never overshoots
+    const p = at(i), q = at(i + 1), x2 = x * x, x3 = x2 * x; return p * (2 * x3 - 3 * x2 + 1) + slope(i) * (x3 - 2 * x2 + x) + q * (3 * x2 - 2 * x3) + slope(i + 1) * (x3 - x2);
+  }
+  /** how much of the wiggle there is, 0..1: nothing before it starts, perfectly still after the fade out */
+  function wigEnv(w, f) { if (!w || !w.on || f < w.k[0]) return 0; let v = w.k.length > 1 ? ease((f - w.k[0]) / Math.max(1, w.k[1] - w.k[0]), true) : 1; if (w.o.length) v = Math.min(v, 1 - ease((f - w.o[0]) / Math.max(1, w.o[1] - w.o[0]), true)); return v; }
+  const wigLoop = (w, fps, len) => w.loop ? Math.max(1, len - w.k[0]) / fps : 0;
+  /** shift in pixels, turn in degrees, size as a factor. null = stands still */
+  function wiggleAt(w, f, fps, len) {
+    const e = wigEnv(w, f); if (!(e > 0)) return null; const t = (f - w.k[0]) / fps, T = wigLoop(w, fps, len), g = (ch, c) => c.a ? e * c.a * wig(w, ch, c.f, t, T) : 0, s = w.scale, sx = g(3, s.x);
+    return { x: g(0, w.pos.x), y: g(1, w.pos.link ? w.pos.x : w.pos.y), r: g(2, w.rot), sx: Math.max(0, 1 + sx / 100), sy: Math.max(0, 1 + (s.link ? sx : g(4, s.y)) / 100) };
+  }
+  /** the line drawn in the timeline */
+  function wigWave(w, f, fps, len) { const c = w.pos.x.a ? [0, w.pos.x] : !w.pos.link && w.pos.y.a ? [1, w.pos.y] : w.rot.a ? [2, w.rot] : w.scale.x.a ? [3, w.scale.x] : !w.scale.link && w.scale.y.a ? [4, w.scale.y] : null; return c ? wigEnv(w, f) * wig(w, c[0], c[1].f, (f - w.k[0]) / fps, wigLoop(w, fps, len)) : 0; }
+
   // ---------- lines ----------
   // a line is a list of points {x, y, ax, ay, bx, by, s}: a = handle before, b = handle after (both relative), s = smooth
   const node = (x, y, ax = 0, ay = 0, bx = 0, by = 0, s = false) => ({ x, y, ax, ay, bx, by, s });
@@ -134,5 +165,5 @@
     for (const [a, b, s] of [[0, h, 1], [h - 1, -1, -1]]) { let left = 0; for (let y = a; y !== b; y += s) { if (has[y]) { left = r; if (y - s < 0 || y - s >= h) continue; } else if (left > 0) left--; else continue; const i = y * w, o = i - s * w; if (o < 0 || o >= w * h) continue; if (!has[y] || y !== a) for (let x = 0; x < w; x++) if (!p[i + x]) p[i + x] = p[o + x] & M; } }
     return px;
   }
-  return { clamp, wobble, hops, scaleAt, drawAt, followAt, ride, fadeAt, shape, node, flat, len, pointAt, trim, near, bend, split, reverse, bounds, segs, bez, straight, bleed };
+  return { clamp, wobble, hops, scaleAt, drawAt, followAt, ride, fadeAt, wig, wigEnv, wiggleAt, wigWave, shape, node, flat, len, pointAt, trim, near, bend, split, reverse, bounds, segs, bez, straight, bleed };
 });

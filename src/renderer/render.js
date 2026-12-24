@@ -86,13 +86,15 @@ const Render = (() => {
   let find = () => null; // id -> layer
   /** the line a layer follows, if it does */
   const rail = l => { const fo = l.follow, p = fo && fo.on ? find(fo.id) : null; return p && p.type !== 'text' && p.type !== 'image' && !(p.follow && p.follow.on) ? p : null; };
-  function onRail(p, u, f, back) { const s = (M.scaleAt(p.bounce, f) || rest(p) * 100) / 100, q = M.ride(line(p).fl, u, back), c = Math.cos(p.rot), n = Math.sin(p.rot); return { x: p.x + (q.x * c - q.y * n) * s, y: p.y + (q.x * n + q.y * c) * s, a: q.a + p.rot }; }
+  let time = () => ({ fps: 30, len: 90 }); const HOME = { x: 0, y: 0, r: 0, sx: 1, sy: 1 }, wiggle = (l, f) => { if (!l.wiggle || !l.wiggle.on) return HOME; const t = time(); return M.wiggleAt(l.wiggle, f, t.fps, t.len) || HOME; };
+  /** live = with the line's own wiggle. The handles you edit with never wiggle. */
+  function onRail(p, u, f, back, live) { const w = live ? wiggle(p, f) : HOME, s = (M.scaleAt(p.bounce, f) || rest(p) * 100) / 100, q = M.ride(line(p).fl, u, back), r = p.rot + w.r * Math.PI / 180, c = Math.cos(r), n = Math.sin(r), x = q.x * s * w.sx, y = q.y * s * w.sy; return { x: p.x + w.x + x * c - y * n, y: p.y + w.y + x * n + y * c, a: q.a + r }; }
   /** where a layer is on frame f */
-  function pose(l, f) { const p = rail(l); if (!p) return { x: l.x, y: l.y, rot: l.rot, a: 0 }; const fo = l.follow, q = onRail(p, M.followAt(fo, f, M.drawAt(p.draw, f)[1]), f, fo.own && fo.to < fo.from), a = fo.turn ? q.a : 0; return { x: q.x, y: q.y, rot: l.rot + a, a }; }
+  function pose(l, f, live) { const p = rail(l); if (!p) return { x: l.x, y: l.y, rot: l.rot, a: 0 }; const fo = l.follow, q = onRail(p, M.followAt(fo, f, M.drawAt(p.draw, f)[1]), f, fo.own && fo.to < fo.from, live), a = fo.turn ? q.a : 0; return { x: q.x, y: q.y, rot: l.rot + a, a }; }
   function body(c, l, f, still) {
     const [a, p] = still || l.type === 'image' ? [0, 1] : M.drawAt(l.draw, f), fillA = !still && l.draw.on ? clamp((p - 0.75) / 0.25, 0, 1) * (1 - clamp(a / 0.25, 0, 1)) : 1;
     const b = l.bounce, paint = u => { if (l.type === 'text') text(c, l, u, a, p, fillA); else if (l.type === 'image') { const q = pics.get(l.id); if (q && q.img) c.drawImage(q.img, -l.w / 2, -l.h / 2, l.w, l.h); } else stroke(c, l, a, p, fillA); };
-    const q = still === 'thumb' ? { x: 0, y: 0, rot: 0 } : pose(l, f); c.translate(q.x, q.y); c.rotate(q.rot);
+    const q = still === 'thumb' ? { x: 0, y: 0, rot: 0 } : pose(l, f, !still), g = still ? HOME : wiggle(l, f); c.translate(q.x + g.x, q.y + g.y); c.rotate(q.rot + g.r * Math.PI / 180); if (!(g.sx > 0 && g.sy > 0)) return; if (g.sx !== 1 || g.sy !== 1) c.scale(g.sx, g.sy);
     if (!still && l.type === 'text' && b.on && b.let.on) { const r = rest(l); layout(l).units.forEach((u, i) => { const s = M.scaleAt(b, f - i * b.let.gap) / 100; if (s <= 0) return; c.save(); c.translate(u.cx * r, u.cy * r); c.scale(s, s); c.translate(-u.cx, -u.cy); paint(u); c.restore(); }); }
     else { const s = still ? rest(l) : M.scaleAt(b, f) / 100; if (s <= 0) return; c.scale(s, s); paint(null); }
   }
@@ -118,5 +120,5 @@ const Render = (() => {
     const k = Math.min(W / im.width, H / im.height); c.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) / 2, im.width * k, im.height * k);
   }
   const forget = id => { texts.delete(id); lines.delete(id); };
-  return { W, H, pose, rail, onRail, lookup: f => { find = f; }, layer, layout, line, box, rest, pics, setBack, drawBack, ahead, face, fontCss, parse, fontsReady, forget, ready: f => { onReady = f; } };
+  return { W, H, pose, rail, onRail, lookup: f => { find = f; }, timing: f => { time = f; }, wiggle, layer, layout, line, box, rest, pics, setBack, drawBack, ahead, face, fontCss, parse, fontsReady, forget, ready: f => { onReady = f; } };
 })();

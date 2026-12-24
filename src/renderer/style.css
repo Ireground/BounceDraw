@@ -70,3 +70,9 @@ body.busy aside,body.busy footer,body.busy header{pointer-events:none;opacity:.6
 #secFollow{--acc:#ff9fbe}#secFade{--acc:#a6e36e}#secDraw{--acc:var(--draw)}
 .apply{width:100%;border-style:dashed;padding:8px;color:var(--acc)}.apply:hover{background:#334a5c}aside section h2 button{margin-left:auto;padding:2px 10px;font-size:12px;font-weight:400}aside section h2 button:hover{border-color:#ff8f7a;color:#ffc9bd}
 #right section{padding:9px 12px 10px}#right h2{margin-bottom:6px}.ctl select{flex:1;min-width:0;padding:5px}#c_nose{flex-wrap:wrap}#c_nose button{padding:3px 0;font-size:16px}
+#right{width:362px}#secWiggle{--acc:#c4a2ff}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.quick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 0;font-size:12px;letter-spacing:-.01em}.quick svg{width:62px;height:24px;color:var(--acc);stroke-width:1.6}
+#wgrid{display:grid;grid-template-columns:62px 12px minmax(0,1fr) minmax(0,1fr);gap:5px 8px;align-items:center;margin-top:9px}#wgrid>b{font-weight:400;font-size:13px;color:var(--acc)}
+.wname{display:flex;flex-direction:column;gap:4px;align-items:flex-start}.wname.two{grid-row:span 2}.wname button{padding:2px 10px;line-height:0}.wname svg{width:24px;height:14px}.axis{color:var(--val);font-size:13px}#wgrid .axis:empty{visibility:hidden}
+.cell{display:grid;grid-template-columns:minmax(0,1fr) 40px;gap:6px;align-items:center}.cell input[type=number]{width:40px;padding:2px 3px;text-align:right;font-size:13px}.cell input::-webkit-inner-spin-button{display:none}.cell.off{opacity:.3}.cell.off input{cursor:default}
+.pairs{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-items:center}.pairs .btns{margin-top:10px}

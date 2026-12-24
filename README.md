@@ -19,6 +19,16 @@ Go to **Releases**, download `BounceDraw_…_x64-setup.exe` and run it. Windows 
 **Moves like**: *Ball* is a real bouncing ball, every bounce lower and shorter. *Spring* is evenly spaced and wobbles both ways. *Coin* gets closer and closer together, with a Speed up slider.
 **Bounce out** plays the same move backwards. **Letter by letter** is for text.
 
+## Wiggle
+**+ Apply wiggle** makes any layer move at random around its own place, on top of everything else it does: it can bounce in and wiggle, or follow a line and shake.
+- **Position**, **Rotation** and **Scale** each have a **Frequency** (new places per second) and an **Amplitude** (how far at most, 0 = off).
+- The **link** button gives X and Y the same amounts. Linked scale grows and shrinks evenly; unlinked, it stretches.
+- **Delay** is how long it stands still first. It is the first violet diamond in the timeline.
+- **Fade in** and **Fade out** add their own diamonds. After the last one, the layer stands perfectly still.
+- **Smooth** glides, **Jittery** jumps like stop motion. **Shuffle** gives another random wiggle with the same settings.
+- **Perfect loop** brings it back to where it began at the end of the timeline.
+The export is always exactly the wiggle you saw.
+
 ## Draw: two diamonds
 1. The line starts drawing. 2. It is finished. **Erase** adds a second pair, and the line disappears from where it started.
 Shapes and text draw their outline. With Bounce on as well, a layer draws itself first and bounces when the line is finished.
@@ -44,7 +54,7 @@ Points: **grab the line anywhere and bend it**, drag points and handles (Alt bre
 A colour, a picture or a video clip, to position things on. Transparent exports leave it out, the MP4 includes it, with the clip's sound. A clip sets the frame rate and the length. The clip itself is never changed.
 
 ## Timeline
-Drag the bar between diamonds to move them together, Shift + drag to move everything on the layer, **Ctrl + drag to copy the animation to another layer**. The wheel zooms.
+Drag the bar between diamonds to move them together, Shift + drag to move everything on the layer, **Ctrl + drag to copy the animation to another layer**. The wheel zooms. **Drag a layer's name up or down** to change what is in front.
 
 ## Keys
 Space play · ← → one frame (Shift = 10) · Home / End · V select, A points, P pen · L loop all / layer · H hide handles · F fit · Alt + arrows nudge · Del delete · Ctrl + D duplicate, Z / Y undo / redo, N / O / S / E · double-click a slider = reset.
