@@ -54,7 +54,7 @@ Points: **grab the line anywhere and bend it**, drag points and handles (Alt bre
 A colour, a picture or a video clip, to position things on. Transparent exports leave it out, the MP4 includes it, with the clip's sound. A clip sets the frame rate and the length. The clip itself is never changed.
 
 ## Timeline
-Drag the bar between diamonds to move them together, Shift + drag to move everything on the layer, **Ctrl + drag to copy the animation to another layer**. The wheel zooms. **Drag a layer's name up or down** to change what is in front.
+Drag the bar between diamonds to move them together, Shift + drag the bar to move everything on the layer, **Shift + drag a diamond to squeeze or stretch all the layer's diamonds together** (the far end stays put), **Ctrl + drag to copy the animation to another layer**. The wheel zooms. **Drag a layer's name up or down** to change what is in front.
 
 ## Keys
 Space play · ← → one frame (Shift = 10) · Home / End · V select, A points, P pen · L loop all / layer · H hide handles · F fit · Alt + arrows nudge · Del delete · Ctrl + D duplicate, Z / Y undo / redo, N / O / S / E · double-click a slider = reset.
